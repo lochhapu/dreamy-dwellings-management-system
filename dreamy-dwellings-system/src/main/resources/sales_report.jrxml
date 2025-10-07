@@ -1,0 +1,296 @@
+<!-- Created with Jaspersoft Studio version 7.0.1.final using JasperReports Library version 7.0.1-573496633c2b4074e32f433154b543003f7d2498  -->
+<jasperReport name="sales_report" language="java" pageWidth="612" pageHeight="792" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="0ef21191-c59e-4de3-b220-ffbdeea78af3">
+	<property name="template.engine" value="tabular_template"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter"/>
+	<style name="Table">
+		<box>
+			<pen lineWidth="1.0" lineColor="#000000"/>
+			<topPen lineWidth="1.0" lineColor="#000000"/>
+			<leftPen lineWidth="1.0" lineColor="#000000"/>
+			<bottomPen lineWidth="1.0" lineColor="#000000"/>
+			<rightPen lineWidth="1.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table_TH" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table_CH" mode="Opaque" backcolor="#EFEFEF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<dataset name="tableDataset" uuid="b82d5344-61c7-429f-9e4d-7e6479a89641">
+		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter"/>
+		<query language="SQL"><![CDATA[SELECT
+    o.order_id,
+    c.name AS customer_name,
+    ri.name AS item_name,
+    o.quantity,
+    o.total AS order_total,
+    o.order_status,
+    p.amount AS payment_amount,
+    p.payment_type,
+    p.date AS payment_date
+FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id
+JOIN restaurant_items ri ON o.item_id = ri.item_id
+LEFT JOIN payments p ON o.order_id = p.order_id
+ORDER BY p.date DESC;
+]]></query>
+		<field name="order_id" class="java.lang.Integer">
+			<property name="com.jaspersoft.studio.field.name" value="order_id"/>
+			<property name="com.jaspersoft.studio.field.label" value="order_id"/>
+			<property name="com.jaspersoft.studio.field.tree.path" value="orders"/>
+		</field>
+		<field name="customer_name" class="java.lang.String">
+			<property name="com.jaspersoft.studio.field.name" value="name"/>
+			<property name="com.jaspersoft.studio.field.label" value="customer_name"/>
+			<property name="com.jaspersoft.studio.field.tree.path" value="customers"/>
+		</field>
+		<field name="item_name" class="java.lang.String">
+			<property name="com.jaspersoft.studio.field.name" value="name"/>
+			<property name="com.jaspersoft.studio.field.label" value="item_name"/>
+			<property name="com.jaspersoft.studio.field.tree.path" value="restaurant_items"/>
+		</field>
+		<field name="quantity" class="java.lang.Integer">
+			<property name="com.jaspersoft.studio.field.name" value="quantity"/>
+			<property name="com.jaspersoft.studio.field.label" value="quantity"/>
+			<property name="com.jaspersoft.studio.field.tree.path" value="orders"/>
+		</field>
+		<field name="order_total" class="java.math.BigDecimal">
+			<property name="com.jaspersoft.studio.field.name" value="total"/>
+			<property name="com.jaspersoft.studio.field.label" value="order_total"/>
+			<property name="com.jaspersoft.studio.field.tree.path" value="orders"/>
+		</field>
+		<field name="order_status" class="java.lang.String">
+			<property name="com.jaspersoft.studio.field.name" value="order_status"/>
+			<property name="com.jaspersoft.studio.field.label" value="order_status"/>
+			<property name="com.jaspersoft.studio.field.tree.path" value="orders"/>
+		</field>
+		<field name="payment_amount" class="java.math.BigDecimal">
+			<property name="com.jaspersoft.studio.field.name" value="amount"/>
+			<property name="com.jaspersoft.studio.field.label" value="payment_amount"/>
+			<property name="com.jaspersoft.studio.field.tree.path" value="payments"/>
+		</field>
+		<field name="payment_type" class="java.lang.String">
+			<property name="com.jaspersoft.studio.field.name" value="payment_type"/>
+			<property name="com.jaspersoft.studio.field.label" value="payment_type"/>
+			<property name="com.jaspersoft.studio.field.tree.path" value="payments"/>
+		</field>
+		<field name="payment_date" class="java.sql.Timestamp">
+			<property name="com.jaspersoft.studio.field.name" value="date"/>
+			<property name="com.jaspersoft.studio.field.label" value="payment_date"/>
+			<property name="com.jaspersoft.studio.field.tree.path" value="payments"/>
+		</field>
+		<group name="item_name">
+			<expression><![CDATA[$F{item_name}]]></expression>
+		</group>
+	</dataset>
+	<query language="sql"><![CDATA[]]></query>
+	<title height="79" splitType="Stretch">
+		<element kind="staticText" uuid="adfb1c2b-6e80-442c-af2f-c4de8a66ee18" x="120" y="20" width="426" height="52" fontSize="41.0">
+			<text><![CDATA[Restaurant Sales]]></text>
+		</element>
+	</title>
+	<pageFooter height="54" splitType="Stretch">
+		<element kind="textField" uuid="e3459c12-5d2d-40dc-9078-62074d20cce4" x="450" y="10" width="100" height="30" fontSize="11.0" pattern="MMMMM dd, yyyy">
+			<expression><![CDATA[new java.util.Date()]]></expression>
+		</element>
+	</pageFooter>
+	<summary height="200" splitType="Stretch">
+		<element kind="component" uuid="0f5668e8-5949-4431-894f-d771dc9bbe4b" x="0" y="0" width="572" height="200">
+			<component kind="table">
+				<datasetRun uuid="11cabff6-c337-49fb-ab37-231a6f1b2f64" subDataset="tableDataset">
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				</datasetRun>
+				<column kind="group" uuid="26a42868-e611-4ea1-a5e5-1e034484eae0" width="579">
+					<groupHeader groupName="item_name">
+						<cell height="25" style="Table_CH">
+							<element kind="textField" uuid="fd44bbcd-7240-41ff-88a7-478d6c4e3a7b" x="0" y="0" width="567" height="25" fontName="SansSerif">
+								<expression><![CDATA[$F{item_name}]]></expression>
+							</element>
+						</cell>
+					</groupHeader>
+					<column kind="single" uuid="63daf590-4f29-4e91-ab80-2a533eb6f0d0" width="59">
+						<tableHeader height="30" style="Table_TH"/>
+						<tableFooter height="30" style="Table_TH"/>
+						<columnHeader height="30" style="Table_CH">
+							<element kind="staticText" uuid="55711d5a-0d91-4f8a-879c-fb5b497b30ff" x="0" y="0" width="59" height="30" fontName="SansSerif" fontSize="12.0" bold="true">
+								<text><![CDATA[order_id]]></text>
+								<box leftPadding="2"/>
+							</element>
+						</columnHeader>
+						<columnFooter height="30" style="Table_CH"/>
+						<detailCell height="30" style="Table_TD">
+							<element kind="textField" uuid="211e027f-cf87-4118-8e71-e2887cae68e1" x="0" y="0" width="59" height="30" fontName="SansSerif" fontSize="12.0">
+								<expression><![CDATA[$F{order_id}]]></expression>
+								<box leftPadding="2"/>
+							</element>
+						</detailCell>
+					</column>
+					<column kind="single" uuid="8f9b6a11-0acc-4cfa-8afd-e6403d1b5dd1" width="71">
+						<tableHeader height="30" style="Table_TH"/>
+						<tableFooter height="30" style="Table_TH"/>
+						<columnHeader height="30" style="Table_CH">
+							<element kind="staticText" uuid="b927f92d-8e4f-4059-a51d-3a1ece186891" x="0" y="0" width="71" height="30" fontName="SansSerif" fontSize="12.0" bold="true">
+								<text><![CDATA[Customer]]></text>
+								<box leftPadding="2"/>
+							</element>
+						</columnHeader>
+						<columnFooter height="30" style="Table_CH"/>
+						<detailCell height="30" style="Table_TD">
+							<element kind="textField" uuid="86d8e9a8-ad20-4392-b7c3-39bfa1279630" x="0" y="0" width="71" height="30" fontName="SansSerif" fontSize="12.0">
+								<expression><![CDATA[$F{customer_name}]]></expression>
+								<box leftPadding="2"/>
+							</element>
+						</detailCell>
+					</column>
+					<column kind="single" uuid="e7e40f4d-3513-4267-b8d1-7ba2d5d68843" width="89">
+						<tableHeader height="30" style="Table_TH"/>
+						<tableFooter height="30" style="Table_TH"/>
+						<columnHeader height="30" style="Table_CH">
+							<element kind="staticText" uuid="a23b6965-d2ba-4ad2-b7d8-b4d3728f4c6a" x="0" y="0" width="89" height="30" fontName="SansSerif" fontSize="12.0" bold="true">
+								<text><![CDATA[Item ]]></text>
+								<box leftPadding="2"/>
+							</element>
+						</columnHeader>
+						<columnFooter height="30" style="Table_CH"/>
+						<detailCell height="30" style="Table_TD">
+							<element kind="textField" uuid="85c7d73c-b4a8-4f37-acd7-122a339b144c" x="0" y="0" width="89" height="30" fontName="SansSerif" fontSize="12.0">
+								<expression><![CDATA[$F{item_name}]]></expression>
+								<box leftPadding="2"/>
+							</element>
+						</detailCell>
+					</column>
+					<column kind="single" uuid="acc10d32-7948-488b-9f36-fe747ca1ade1" width="61">
+						<tableHeader height="30" style="Table_TH"/>
+						<tableFooter height="30" style="Table_TH"/>
+						<columnHeader height="30" style="Table_CH">
+							<element kind="staticText" uuid="463d4a33-14d8-44ee-a9f5-f9b0e386767c" x="0" y="0" width="61" height="30" fontName="SansSerif" fontSize="12.0" bold="true">
+								<text><![CDATA[Quantity]]></text>
+								<box leftPadding="2"/>
+							</element>
+						</columnHeader>
+						<columnFooter height="30" style="Table_CH"/>
+						<detailCell height="30" style="Table_TD">
+							<element kind="textField" uuid="11d19141-1adc-409b-aacb-57a014c5e395" x="0" y="0" width="61" height="30" fontName="SansSerif" fontSize="12.0">
+								<expression><![CDATA[$F{quantity}]]></expression>
+								<box leftPadding="2"/>
+							</element>
+						</detailCell>
+					</column>
+					<column kind="single" uuid="3c0b992a-32ef-4440-a23e-81b77d4e9dfe" width="49">
+						<tableHeader height="30" style="Table_TH"/>
+						<tableFooter height="30" style="Table_TH"/>
+						<columnHeader height="30" style="Table_CH">
+							<element kind="staticText" uuid="3f76223e-09ba-4753-93b3-425d29b4a154" x="0" y="0" width="49" height="30" fontName="SansSerif" fontSize="12.0" bold="true">
+								<text><![CDATA[Total]]></text>
+								<box leftPadding="2"/>
+							</element>
+						</columnHeader>
+						<columnFooter height="30" style="Table_CH"/>
+						<detailCell height="30" style="Table_TD">
+							<element kind="textField" uuid="f0b4b9ea-cefb-4a3b-bc73-9b2fd518b9f1" x="0" y="0" width="49" height="30" fontName="SansSerif" fontSize="12.0">
+								<expression><![CDATA[$F{order_total}]]></expression>
+								<box leftPadding="2"/>
+							</element>
+						</detailCell>
+					</column>
+					<column kind="single" uuid="2f4da986-9615-4453-9df0-384c99ac338d" width="51">
+						<tableHeader height="30" style="Table_TH"/>
+						<tableFooter height="30" style="Table_TH"/>
+						<columnHeader height="30" style="Table_CH">
+							<element kind="staticText" uuid="b2549724-3bea-4a53-adf3-3e54f414c1e3" x="0" y="0" width="51" height="30" fontName="SansSerif" fontSize="12.0" bold="true">
+								<text><![CDATA[Status]]></text>
+								<box leftPadding="2"/>
+							</element>
+						</columnHeader>
+						<columnFooter height="30" style="Table_CH"/>
+						<detailCell height="30" style="Table_TD">
+							<element kind="textField" uuid="54b33364-fc3d-487b-bbd1-f1a606717c29" x="0" y="0" width="51" height="30" fontName="SansSerif" fontSize="12.0">
+								<expression><![CDATA[$F{order_status}]]></expression>
+								<box leftPadding="2"/>
+							</element>
+						</detailCell>
+					</column>
+					<column kind="single" uuid="763c49a4-4a29-4fc1-af8b-8f168559215d" width="59">
+						<tableHeader height="30" style="Table_TH"/>
+						<tableFooter height="30" style="Table_TH"/>
+						<columnHeader height="30" style="Table_CH">
+							<element kind="staticText" uuid="48c2b54f-fa82-4177-a544-44b519f0bebc" x="0" y="0" width="59" height="30" fontName="SansSerif" fontSize="12.0" bold="true">
+								<text><![CDATA[amount]]></text>
+								<box leftPadding="2"/>
+							</element>
+						</columnHeader>
+						<columnFooter height="30" style="Table_CH"/>
+						<detailCell height="30" style="Table_TD">
+							<element kind="textField" uuid="98f7558f-fb6c-420a-b419-45565e9dd6a7" x="0" y="0" width="59" height="30" fontName="SansSerif" fontSize="12.0">
+								<expression><![CDATA[$F{payment_amount}]]></expression>
+								<box leftPadding="2"/>
+							</element>
+						</detailCell>
+					</column>
+					<column kind="single" uuid="b58d3a17-31b6-4b20-a528-4cb768769aaa" width="41">
+						<tableHeader height="30" style="Table_TH"/>
+						<tableFooter height="30" style="Table_TH"/>
+						<columnHeader height="30" style="Table_CH">
+							<element kind="staticText" uuid="01e48072-91da-40c8-85a8-c198efe480e6" x="0" y="0" width="41" height="30" fontName="SansSerif" fontSize="12.0" bold="true">
+								<text><![CDATA[type]]></text>
+								<box leftPadding="2"/>
+							</element>
+						</columnHeader>
+						<columnFooter height="30" style="Table_CH"/>
+						<detailCell height="30" style="Table_TD">
+							<element kind="textField" uuid="b3cc2b3d-fc1c-4219-945a-6a1c36b63528" x="0" y="0" width="41" height="30" fontName="SansSerif" fontSize="12.0">
+								<expression><![CDATA[$F{payment_type}]]></expression>
+								<box leftPadding="2"/>
+							</element>
+						</detailCell>
+					</column>
+					<column kind="single" uuid="80a13df6-7f59-4ae7-a9e5-0a7c8191fcb0" width="99">
+						<tableHeader height="30" style="Table_TH"/>
+						<tableFooter height="30" style="Table_TH"/>
+						<columnHeader height="30" style="Table_CH">
+							<element kind="staticText" uuid="921df79d-b2fc-4757-83b2-2e3356131e15" x="0" y="0" width="99" height="30" fontName="SansSerif" fontSize="12.0" bold="true">
+								<text><![CDATA[date]]></text>
+								<box leftPadding="2"/>
+							</element>
+						</columnHeader>
+						<columnFooter height="30" style="Table_CH"/>
+						<detailCell height="30" style="Table_TD">
+							<element kind="textField" uuid="3954cd3c-46e5-4e5e-8362-e7737404afcc" x="0" y="0" width="99" height="30" fontName="SansSerif" fontSize="12.0">
+								<expression><![CDATA[$F{payment_date}]]></expression>
+								<box leftPadding="2"/>
+							</element>
+						</detailCell>
+					</column>
+				</column>
+			</component>
+			<property name="com.jaspersoft.studio.table.style.table_header" value="Table_TH"/>
+			<property name="com.jaspersoft.studio.table.style.column_header" value="Table_CH"/>
+			<property name="com.jaspersoft.studio.table.style.detail" value="Table_TD"/>
+		</element>
+		<property name="local_mesure_unitheight" value="pixel"/>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</summary>
+</jasperReport>

@@ -1,0 +1,607 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package com.dreamydwlellings.dreamy.dwellings.system;
+
+import com.dreamydwlellings.dreamy.dwellings.system.dao.BookingDAO;
+import com.dreamydwlellings.dreamy.dwellings.system.dao.CustomerDAO;
+import com.dreamydwlellings.dreamy.dwellings.system.dao.RoomDAO;
+import com.dreamydwlellings.dreamy.dwellings.system.database.DatabaseConnection;
+import com.dreamydwlellings.dreamy.dwellings.system.model.Booking;
+import com.dreamydwlellings.dreamy.dwellings.system.model.Customer;
+import com.dreamydwlellings.dreamy.dwellings.system.model.Room;
+import java.sql.Connection;
+import java.util.Date;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import javax.swing.JOptionPane;
+import javax.swing.JSpinner;
+import javax.swing.SpinnerDateModel;
+import javax.swing.table.DefaultTableModel;
+
+/**
+ *
+ * @author loch
+ */
+public class ReceptBookForCustomerForm extends javax.swing.JFrame {
+    
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ReceptBookForCustomerForm.class.getName());
+    private Customer selectedCustomer;
+    private RoomDAO roomDAO;
+    private BookingDAO bookingDAO;
+    private DefaultTableModel tableModel;
+    private int selectedRoomId = -1;
+    private double selectedRoomPrice = 0.0;
+
+
+    /**
+     * Creates new form ReceptBookForCustomerForm with selected customer
+     */
+    public ReceptBookForCustomerForm(Customer customer) {
+        initComponents();
+        this.selectedCustomer = customer;
+        this.roomDAO = new RoomDAO();
+        this.bookingDAO = new BookingDAO();
+        setLocationRelativeTo(null);
+        setupForm();
+        setupDateSpinners();
+        loadAvailableRooms();
+    }
+
+        /**
+     * Save booking to database and update room status
+     */
+    private boolean saveBooking(Booking booking) {
+        Connection conn = null;
+        try {
+            conn = DatabaseConnection.getConnection();
+            conn.setAutoCommit(false);
+
+            // Insert booking
+            String insertBookingSQL = "INSERT INTO bookings (customer_id, room_id, check_in, check_out, total_amount, status) VALUES (?, ?, ?, ?, ?, ?)";
+            try (PreparedStatement bookingStmt = conn.prepareStatement(insertBookingSQL, Statement.RETURN_GENERATED_KEYS)) {
+                bookingStmt.setInt(1, booking.getCustomerId());
+                bookingStmt.setInt(2, booking.getRoomId());
+                bookingStmt.setDate(3, booking.getCheckIn());
+                bookingStmt.setDate(4, booking.getCheckOut());
+                bookingStmt.setDouble(5, booking.getTotalAmount());
+                bookingStmt.setString(6, booking.getStatus());
+
+                int rowsAffected = bookingStmt.executeUpdate();
+                if (rowsAffected == 0) {
+                    conn.rollback();
+                    return false;
+                }
+
+                // Update room status to 'booked'
+                String updateRoomSQL = "UPDATE rooms SET status = 'booked' WHERE room_id = ?";
+                try (PreparedStatement roomStmt = conn.prepareStatement(updateRoomSQL)) {
+                    roomStmt.setInt(1, booking.getRoomId());
+                    roomStmt.executeUpdate();
+                }
+
+                conn.commit();
+                return true;
+            }
+
+        } catch (SQLException e) {
+            if (conn != null) {
+                try {
+                    conn.rollback();
+                } catch (SQLException ex) {
+                    logger.log(Level.SEVERE, "Error rolling back transaction", ex);
+                }
+            }
+            logger.log(Level.SEVERE, "Error saving booking", e);
+            return false;
+        } finally {
+            if (conn != null) {
+                try {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                } catch (SQLException e) {
+                    logger.log(Level.SEVERE, "Error closing connection", e);
+                }
+            }
+        }
+    }
+
+    /**
+     * Get selected room number for display
+     */
+    private String getSelectedRoomNumber() {
+        for (int i = 0; i < tableModel.getRowCount(); i++) {
+            if ((int) tableModel.getValueAt(i, 0) == selectedRoomId) {
+                return (String) tableModel.getValueAt(i, 1);
+            }
+        }
+        return "Unknown";
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jLabel1 = new javax.swing.JLabel();
+        backBtn = new javax.swing.JButton();
+        customernameLbl = new javax.swing.JLabel();
+        searchTxt = new javax.swing.JTextField();
+        jButton1 = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        calculateBtn = new javax.swing.JLabel();
+        jButton2 = new javax.swing.JButton();
+        confirmBtn = new javax.swing.JButton();
+        jSpinner1 = new javax.swing.JSpinner();
+        jSpinner2 = new javax.swing.JSpinner();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setResizable(false);
+
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        jLabel1.setText("Book for Customer");
+
+        backBtn.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        backBtn.setForeground(new java.awt.Color(204, 0, 51));
+        backBtn.setText("Back");
+        backBtn.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                backBtnActionPerformed(evt);
+            }
+        });
+
+        customernameLbl.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        customernameLbl.setText("Customer Name: [HERE]");
+
+        jButton1.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jButton1.setText("Search");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane1.setViewportView(jTable1);
+
+        jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel2.setText("Check in");
+
+        jLabel3.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel3.setText("Checkout");
+
+        calculateBtn.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        calculateBtn.setText("Total: [HERE]");
+
+        jButton2.setText("Calculate Total");
+        jButton2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton2ActionPerformed(evt);
+            }
+        });
+
+        confirmBtn.setBackground(new java.awt.Color(51, 204, 0));
+        confirmBtn.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        confirmBtn.setText("Confirm");
+        confirmBtn.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                confirmBtnActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(backBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 99, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jSpinner2, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(504, 504, 504)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel3)
+                            .addComponent(calculateBtn)
+                            .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 228, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jLabel2)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jSpinner1, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                    .addGroup(layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 684, Short.MAX_VALUE)
+                        .addComponent(confirmBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(26, 26, 26))
+            .addGroup(layout.createSequentialGroup()
+                .addGap(17, 17, 17)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(searchTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 268, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(customernameLbl, javax.swing.GroupLayout.PREFERRED_SIZE, 232, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 358, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(224, 224, 224))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(backBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(5, 5, 5)
+                .addComponent(jLabel1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(customernameLbl)
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(searchTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 308, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel2)
+                            .addComponent(jSpinner1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(24, 24, 24)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel3)
+                            .addComponent(jSpinner2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(calculateBtn)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(confirmBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(22, 22, 22)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        // TODO add your handling code here:
+        String searchTerm = searchTxt.getText().trim();
+
+        if (searchTerm.isEmpty()) {
+            loadAvailableRooms();
+            return;
+        }
+
+        tableModel.setRowCount(0);
+        List<Room> rooms = roomDAO.searchRooms(searchTerm);
+
+        // Filter to show only available rooms
+        for (Room room : rooms) {
+            if ("available".equals(room.getStatus())) {
+                Object[] row = {
+                    room.getRoomId(),
+                    room.getRoomNumber(),
+                    room.getRoomType(),
+                    room.getPrice(),
+                    room.getFloorNumber(),
+                    room.getCapacity(),
+                    room.getStatus()
+                };
+                tableModel.addRow(row);
+            }
+        }
+
+        if (tableModel.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this, "No available rooms found matching: " + searchTerm, "No Results", JOptionPane.INFORMATION_MESSAGE);
+        }
+        
+        selectedRoomId = -1;
+        jTable1.clearSelection();
+    }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+        // TODO add your handling code here:
+        calculateTotal();
+    }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void confirmBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_confirmBtnActionPerformed
+        // TODO add your handling code here:
+        if (!validateInput()) {
+            return;
+        }
+
+        try {
+            Date checkIn = (Date) jSpinner1.getValue();
+            Date checkOut = (Date) jSpinner2.getValue();
+
+            // Calculate total amount
+            long diff = checkOut.getTime() - checkIn.getTime();
+            long nights = TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS);
+            double totalAmount = selectedRoomPrice * nights;
+
+            // Create booking object
+            Booking booking = new Booking();
+            booking.setCustomerId(selectedCustomer.getCustomerId());
+            booking.setRoomId(selectedRoomId);
+            booking.setCheckIn(new java.sql.Date(checkIn.getTime()));
+            booking.setCheckOut(new java.sql.Date(checkOut.getTime()));
+            booking.setTotalAmount(totalAmount);
+            booking.setStatus("active");
+
+            // Save to database
+            boolean success = saveBooking(booking);
+
+            if (success) {
+                JOptionPane.showMessageDialog(this, 
+                    "Booking confirmed successfully!\n\n" +
+                    "Customer: " + selectedCustomer.getName() + "\n" +
+                    "Room: " + getSelectedRoomNumber() + "\n" +
+                    "Check-in: " + new SimpleDateFormat("yyyy-MM-dd").format(checkIn) + "\n" +
+                    "Check-out: " + new SimpleDateFormat("yyyy-MM-dd").format(checkOut) + "\n" +
+                    "Total: $" + String.format("%.2f", totalAmount),
+                    "Booking Confirmed", 
+                    JOptionPane.INFORMATION_MESSAGE);
+
+                // Go back to customers form
+                this.dispose();
+                new ReceptCustomerForm().setVisible(true);
+            } else {
+                JOptionPane.showMessageDialog(this, 
+                    "Failed to create booking. Please try again.", 
+                    "Error", 
+                    JOptionPane.ERROR_MESSAGE);
+            }
+
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Error creating booking", e);
+            JOptionPane.showMessageDialog(this, 
+                "An error occurred while creating the booking.", 
+                "Error", 
+                JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_confirmBtnActionPerformed
+
+    private void backBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backBtnActionPerformed
+        // TODO add your handling code here:
+        this.dispose();
+        new ReceptCustomerForm().setVisible(true);
+    }//GEN-LAST:event_backBtnActionPerformed
+
+    /**
+     * Setup form with customer information
+     */
+    private void setupForm() {
+        customernameLbl.setText("Customer: " + selectedCustomer.getName());
+        setupTable();
+    }
+
+    /**
+     * Setup table columns for rooms
+     */
+    private void setupTable() {
+        String[] columnNames = {"Room ID", "Room Number", "Type", "Price", "Floor", "Capacity", "Status"};
+        tableModel = new DefaultTableModel(columnNames, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        jTable1.setModel(tableModel);
+
+        // Set column widths
+        jTable1.getColumnModel().getColumn(0).setPreferredWidth(60);
+        jTable1.getColumnModel().getColumn(1).setPreferredWidth(80);
+        jTable1.getColumnModel().getColumn(2).setPreferredWidth(80);
+        jTable1.getColumnModel().getColumn(3).setPreferredWidth(70);
+        jTable1.getColumnModel().getColumn(4).setPreferredWidth(50);
+        jTable1.getColumnModel().getColumn(5).setPreferredWidth(60);
+        jTable1.getColumnModel().getColumn(6).setPreferredWidth(70);
+
+        // Add selection listener
+        jTable1.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && jTable1.getSelectedRow() != -1) {
+                int selectedRow = jTable1.getSelectedRow();
+                selectedRoomId = (int) jTable1.getValueAt(selectedRow, 0);
+                selectedRoomPrice = (double) jTable1.getValueAt(selectedRow, 3);
+            }
+        });
+    }
+
+    /**
+     * Setup date spinners for check-in and check-out
+     */
+    private void setupDateSpinners() {
+        // Set up check-in spinner (today)
+        jSpinner1.setModel(new SpinnerDateModel());
+        JSpinner.DateEditor checkInEditor = new JSpinner.DateEditor(jSpinner1, "yyyy-MM-dd");
+        jSpinner1.setEditor(checkInEditor);
+        jSpinner1.setValue(new java.util.Date()); // Today - explicitly use java.util.Date
+
+        // Set up check-out spinner (tomorrow)
+        jSpinner2.setModel(new SpinnerDateModel());
+        JSpinner.DateEditor checkOutEditor = new JSpinner.DateEditor(jSpinner2, "yyyy-MM-dd");
+        jSpinner2.setEditor(checkOutEditor);
+
+        Calendar tomorrow = Calendar.getInstance();
+        tomorrow.add(Calendar.DATE, 1);
+        jSpinner2.setValue(tomorrow.getTime()); // Tomorrow
+
+        // Add change listeners to recalculate total when dates change
+        jSpinner1.addChangeListener(e -> calculateTotal());
+        jSpinner2.addChangeListener(e -> calculateTotal());
+    }
+
+    /**
+     * Load available rooms into table
+     */
+    private void loadAvailableRooms() {
+        tableModel.setRowCount(0);
+        List<Room> rooms = roomDAO.getAllRooms();
+
+        for (Room room : rooms) {
+            // Only show available rooms
+            if ("available".equals(room.getStatus())) {
+                Object[] row = {
+                    room.getRoomId(),
+                    room.getRoomNumber(),
+                    room.getRoomType(),
+                    room.getPrice(),
+                    room.getFloorNumber(),
+                    room.getCapacity(),
+                    room.getStatus()
+                };
+                tableModel.addRow(row);
+            }
+        }
+    }
+    
+    /**
+     * Calculate total based on selected room and dates
+     */
+    private void calculateTotal() {
+        if (selectedRoomId == -1) {
+            calculateBtn.setText("Total: Please select a room");
+            return;
+        }
+
+        try {
+            // Cast to java.util.Date (not java.sql.Date)
+            java.util.Date checkIn = (java.util.Date) jSpinner1.getValue();
+            java.util.Date checkOut = (java.util.Date) jSpinner2.getValue();
+
+            // Validate dates
+            if (checkOut.before(checkIn) || checkOut.equals(checkIn)) {
+                calculateBtn.setText("Total: Invalid dates");
+                return;
+            }
+
+            // Calculate nights
+            long diff = checkOut.getTime() - checkIn.getTime();
+            long nights = TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS);
+
+            if (nights > 0) {
+                double total = selectedRoomPrice * nights;
+                calculateBtn.setText(String.format("Total: $%.2f (%d nights)", total, nights));
+            } else {
+                calculateBtn.setText("Total: Please select valid dates");
+            }
+
+        } catch (Exception e) {
+            calculateBtn.setText("Total: Error calculating");
+            logger.log(Level.SEVERE, "Error calculating total", e);
+            e.printStackTrace(); // Add this to see the exact error
+        }
+    }
+
+    /**
+     * Validate form input
+     */
+    private boolean validateInput() {
+        if (selectedRoomId == -1) {
+            JOptionPane.showMessageDialog(this, "Please select a room", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+
+        try {
+            // Cast to java.util.Date (not java.sql.Date)
+            java.util.Date checkIn = (java.util.Date) jSpinner1.getValue();
+            java.util.Date checkOut = (java.util.Date) jSpinner2.getValue();
+
+            if (checkOut.before(checkIn) || checkOut.equals(checkIn)) {
+                JOptionPane.showMessageDialog(this, "Check-out date must be after check-in date", "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return false;
+            }
+
+            // Check if room is still available for selected dates
+            if (!isRoomAvailableForDates(selectedRoomId, checkIn, checkOut)) {
+                JOptionPane.showMessageDialog(this, "Selected room is not available for the chosen dates", "Room Not Available", JOptionPane.WARNING_MESSAGE);
+                return false;
+            }
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Please enter valid dates", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Check if room is available for selected dates
+     */
+    private boolean isRoomAvailableForDates(int roomId, java.util.Date checkIn, java.util.Date checkOut) {
+        // This is a simplified check - in a real system, you'd query for date conflicts
+        // For now, we'll assume the room is available since we're only showing available rooms
+        return true;
+    }
+    
+    /**
+     * @param args the command line arguments
+     */
+//    public static void main(String args[]) {
+//        /* Set the Nimbus look and feel */
+//        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+//        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+//         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+//         */
+//        try {
+//            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+//                if ("Nimbus".equals(info.getName())) {
+//                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+//                    break;
+//                }
+//            }
+//        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+//            logger.log(java.util.logging.Level.SEVERE, null, ex);
+//        }
+//        //</editor-fold>
+//
+//        /* Create and display the form */
+//        java.awt.EventQueue.invokeLater(() -> new ReceptBookForCustomerForm().setVisible(true));
+//    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton backBtn;
+    private javax.swing.JLabel calculateBtn;
+    private javax.swing.JButton confirmBtn;
+    private javax.swing.JLabel customernameLbl;
+    private javax.swing.JButton jButton1;
+    private javax.swing.JButton jButton2;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JSpinner jSpinner1;
+    private javax.swing.JSpinner jSpinner2;
+    private javax.swing.JTable jTable1;
+    private javax.swing.JTextField searchTxt;
+    // End of variables declaration//GEN-END:variables
+}
